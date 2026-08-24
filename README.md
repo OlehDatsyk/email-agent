@@ -113,35 +113,35 @@ and the domain layer knows nothing about FastAPI, SQLite, or OpenAI.
 
 ```
 app/
-├── main.py                 FastAPI app: wiring, lifespan, static files, routers
-├── core/                   Cross-cutting concerns
-│   ├── config.py           Typed Settings (pydantic-settings), loaded from .env
-│   └── logging.py          Centralized logging configuration
-├── domain/                 Framework-agnostic entities & DTOs (innermost layer)
-│   ├── models.py           Dataclasses: Email, ConversationMessage, AgentStep, ...
-│   └── schemas.py          Pydantic v2 request/response/structured-output schemas
-├── infrastructure/         Persistence (SQLite, no ORM)
-│   ├── database.py         Connection management + idempotent schema creation
-│   └── repositories.py     One repository class per entity, all SQL lives here
-├── services/                Application services (orchestrate repositories)
-│   ├── openai_service.py   The ONLY module that imports the `openai` SDK
-│   ├── email_service.py    Inbox CRUD + demo data seeding
-│   ├── memory_service.py   Conversation / recent-email / preference memory
+├── main.py FastAPI app: wiring, lifespan, static files, routers
+├── core/ Cross-cutting concerns
+│   ├── config.py Typed Settings (pydantic-settings), loaded from .env
+│   └── logging.py Centralized logging configuration
+├── domain/ Framework-agnostic entities & DTOs (innermost layer)
+│   ├── models.py Dataclasses: Email, ConversationMessage, AgentStep, ...
+│   └── schemas.py Pydantic v2 request/response/structured-output schemas
+├── infrastructure/ Persistence (SQLite, no ORM)
+│   ├── database.py Connection management + idempotent schema creation
+│   └── repositories.py One repository class per entity, all SQL lives here
+├── services/ Application services (orchestrate repositories)
+│   ├── openai_service.py The ONLY module that imports the `openai` SDK
+│   ├── email_service.py Inbox CRUD + demo data seeding
+│   ├── memory_service.py Conversation / recent-email / preference memory
 │   └── template_service.py Prompt template CRUD + default templates
-├── agent/                  The agent itself
-│   ├── memory.py           Assembles working memory for a run
-│   ├── planner.py          Planning + tool resolution
-│   ├── executor.py         The plan -> tool -> result -> memory state machine
-│   ├── registry.py         Maps tool name -> ToolSpec
-│   └── tools/               One file per tool (see "Tool calling" above)
-├── api/                    HTTP boundary (FastAPI routers, outermost layer)
+├── agent/ The agent itself
+│   ├── memory.py Assembles working memory for a run
+│   ├── planner.py Planning + tool resolution
+│   ├── executor.py The plan -> tool -> result -> memory state machine
+│   ├── registry.py Maps tool name -> ToolSpec
+│   └── tools/ One file per tool (see "Tool calling" above)
+├── api/ HTTP boundary (FastAPI routers, outermost layer)
 │   ├── routes_inbox.py
 │   ├── routes_agent.py
 │   ├── routes_history.py
 │   ├── routes_templates.py
 │   └── routes_settings.py
-├── static/                  Dashboard assets (CSS, JS, SVG icons)
-└── templates/index.html     Dashboard shell (single page, no build step)
+├── static/ Dashboard assets (CSS, JS, SVG icons)
+└── templates/index.html Dashboard shell (single page, no build step)
 ```
 
 **Dependency direction:** `api` -> `agent`/`services` -> `domain`, and
@@ -186,7 +186,7 @@ source .venv/bin/activate
 .venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
-cp .env.example .env        # then edit .env and add your OPENAI_API_KEY
+cp .env.example .env # then edit .env and add your OPENAI_API_KEY
 
 uvicorn app.main:app --reload
 ```
