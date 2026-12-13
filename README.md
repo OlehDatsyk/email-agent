@@ -1,5 +1,9 @@
 # Email Agent
 
+> **Live demo:** [email-agent-98ow.onrender.com](https://email-agent-98ow.onrender.com) · **Repository:** [OlehDatsyk/email-agent](https://github.com/OlehDatsyk/email-agent)
+>
+> Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
+
 An autonomous email AI agent that plans, drafts, improves, summarizes, categorizes,
 and replies to emails - built with **FastAPI**, the **OpenAI Responses API**, and a
 zero-build vanilla HTML/CSS/JS dashboard.
