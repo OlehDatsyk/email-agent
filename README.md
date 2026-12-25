@@ -210,6 +210,7 @@ pytest
 
 All tests mock the OpenAI SDK, so they run fully offline and don't require an
 API key.
+GitHub Actions runs them on every push to `main` and every pull request.
 
 ---
 
