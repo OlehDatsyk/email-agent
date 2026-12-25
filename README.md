@@ -245,5 +245,5 @@ for the full list with defaults; the important ones:
 
 ## License
 
-This project is provided as-is for educational and evaluation purposes. Add a
-license file appropriate to your use case before distributing.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Oleh Datsyk.
+
