@@ -11,9 +11,12 @@ and tool-call progress.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
+
+from openai import APIConnectionError, APIStatusError, AuthenticationError
 
 from app.agent.memory import AgentMemory
 from app.agent.planner import build_plan, resolve_tool
@@ -157,13 +160,36 @@ class AgentExecutor:
         yield StreamEvent("final", {"summary": result.summary, "data": result.data})
 
 
+_CONNECTIVITY_TTL_SECONDS = 60.0
+_connectivity_cache: tuple[float, bool] | None = None
+
+
 def check_openai_connectivity() -> bool:
-    """Lightweight check used by the /health endpoint; never raises."""
+    """Whether OpenAI accepts the configured key; never raises.
+
+    Fetches the configured model's metadata, which uses no tokens, so a
+    wrong or revoked key and network trouble show up as unreachable. The
+    dashboard polls this every 15 seconds, so the answer is cached for a
+    minute.
+    """
+    global _connectivity_cache
     settings = get_settings()
     if not settings.is_configured:
         return False
+    now = time.monotonic()
+    if _connectivity_cache is not None and now - _connectivity_cache[0] < _CONNECTIVITY_TTL_SECONDS:
+        return _connectivity_cache[1]
     try:
-        get_client()
-        return True
-    except Exception:  # noqa: BLE001
-        return False
+        get_client().with_options(timeout=5.0, max_retries=0).models.retrieve(settings.openai_model)
+        reachable = True
+    except (AuthenticationError, APIConnectionError):
+        reachable = False
+    except APIStatusError:
+        # Any other HTTP answer (e.g. a key restricted from reading model
+        # metadata) still means OpenAI is reachable and the key is valid.
+        reachable = True
+    except Exception:  # noqa: BLE001 - a status check must never fail the endpoint
+        logger.exception("OpenAI connectivity check failed")
+        reachable = False
+    _connectivity_cache = (now, reachable)
+    return reachable

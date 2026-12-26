@@ -137,9 +137,12 @@ def test_preferences_roundtrip(client: TestClient):
     assert any(p["key"] == "tone" and p["value"] == "friendly" for p in list_resp.json())
 
 
-def test_status_endpoint(client: TestClient):
+def test_status_endpoint(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    # The real check contacts OpenAI; tests/test_connectivity.py covers it.
+    monkeypatch.setattr("app.api.routes_settings.check_openai_connectivity", lambda: True)
     response = client.get("/api/settings/status")
     assert response.status_code == 200
     body = response.json()
     assert "openai_configured" in body
     assert "model" in body
+    assert body["openai_reachable"] is True
